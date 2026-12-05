@@ -46,6 +46,11 @@ type RecipeExampleDef struct {
 
 // RecipeContent contains the actual recipe data
 type RecipeContent struct {
+	// apiVersion mywant.io/v1, kind Recipe (resource.go). A recipe's file may
+	// say them at its top, its fields beside them, or hold it under recipe:
+	// (GenericRecipe), as files have long been written.
+	APIVersion       string                `yaml:"apiVersion,omitempty" json:"apiVersion,omitempty"`
+	Kind             string                `yaml:"kind,omitempty" json:"kind,omitempty"`
 	Metadata         GenericRecipeMetadata `yaml:"metadata,omitempty" json:"metadata,omitempty"`
 	Wants            []RecipeWant          `yaml:"wants,omitempty" json:"wants,omitempty"`
 	Parameters       []ParameterDef        `yaml:"parameters,omitempty" json:"parameters,omitempty"`

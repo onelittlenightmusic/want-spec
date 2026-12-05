@@ -68,13 +68,51 @@ components:
       type: object
       description: A processing unit in the chain with metadata and spec
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Want. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Want"]
         metadata:
           $ref: '#/components/schemas/Metadata'
         spec:
           $ref: '#/components/schemas/WantSpec'
+        status:
+          $ref: '#/components/schemas/WantStatus'
       required:
         - metadata
         - spec
+
+    # How a want is going — the engine's to write; ignored when a client sends it
+    WantStatus:
+      type: object
+      description: |
+        How a want is going, as the engine says it. Left out of what a client
+        sends, and ignored when sent.
+      required:
+        - phase
+      properties:
+        phase:
+          type: string
+          description: Where it is in its life.
+          example: "reaching"
+        state:
+          type: object
+          description: What it keeps — its type's state fields, by name.
+          additionalProperties: true
+        finalResult:
+          description: Its answer — the value of its type's finalResultField.
+        hash:
+          type: string
+          description: Changes whenever anything a page shows of it does.
+        updatedAt:
+          type: string
+          format: date-time
+          description: When it last changed.
+      additionalProperties: false
 
     # Want metadata with name, type, labels, owner references
     Metadata:
@@ -106,6 +144,30 @@ components:
           description: References to owner wants for hierarchical management
           items:
             $ref: '#/components/schemas/OwnerReference'
+        id:
+          type: string
+          description: The id the engine gave it (want-<uuid>); left out when made.
+        updatedAt:
+          type: integer
+          description: When it last changed, Unix seconds — the engine's.
+        isSystemWant:
+          type: boolean
+          description: One of the engine's own wants (the robot, …).
+        orderKey:
+          type: string
+          description: Where it sorts among wants (a fractional index).
+        correlation:
+          type: array
+          description: Wants it is correlated with — the engine's.
+          items:
+            type: object
+            additionalProperties: true
+        series:
+          type: string
+          description: The series its versions share.
+        version:
+          type: integer
+          description: Which of its series' versions it is.
       additionalProperties: false
 
     # Want specification with parameters and dependencies
@@ -426,7 +488,7 @@ components:
         apiVersion:
           type: string
           description: API version of the owner
-          example: "MyWant/v1"
+          example: "mywant.io/v1"
         kind:
           type: string
           description: Kind of the owner resource

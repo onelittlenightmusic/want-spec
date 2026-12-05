@@ -12,6 +12,11 @@ const (
 
 // WantTypeDefinition represents a complete want type definition
 type WantTypeDefinition struct {
+	// apiVersion mywant.io/v1, kind WantType (resource.go). A type's file may
+	// say them at its top, its fields beside them, or — as files have long
+	// been written — hold the definition under wantType:.
+	APIVersion          string                 `json:"apiVersion,omitempty" yaml:"apiVersion,omitempty"`
+	Kind                string                 `json:"kind,omitempty" yaml:"kind,omitempty"`
 	Metadata            WantTypeMetadata       `json:"metadata" yaml:"metadata"`
 	Parameters          []ParameterDef         `json:"parameters" yaml:"parameters"`
 	State               []StateDef             `json:"state" yaml:"state"`

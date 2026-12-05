@@ -44,8 +44,11 @@ type ThingWrite struct {
 //	GET /api/v1/things        ThingList
 //	GET /api/v1/things/{id}   Thing
 type Thing struct {
-	ID      string `yaml:"id" json:"id"`
-	Catalog string `yaml:"catalog" json:"catalog"`
+	// apiVersion mywant.io/v1, kind Thing (resource.go).
+	APIVersion string `yaml:"apiVersion,omitempty" json:"apiVersion,omitempty"`
+	Kind       string `yaml:"kind,omitempty" json:"kind,omitempty"`
+	ID         string `yaml:"id" json:"id"`
+	Catalog    string `yaml:"catalog" json:"catalog"`
 	// Subtype is the SubType its Catalog is the catalog of ("station").
 	Subtype string `yaml:"subtype" json:"subtype"`
 	Value   string `yaml:"value" json:"value"`

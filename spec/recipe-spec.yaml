@@ -25,6 +25,14 @@ components:
       type: object
       description: Recipe content containing parameters, wants, and result specifications
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Recipe. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Recipe"]
         metadata:
           $ref: '#/components/schemas/GenericRecipeMetadata'
         parameters:

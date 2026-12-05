@@ -66,6 +66,14 @@ components:
         - name
         - gives
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Capability. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Capability"]
         name:
           type: string
           description: Unique identifier for the capability
@@ -132,6 +140,14 @@ components:
         - type
         - capabilities
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Agent. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Agent"]
         name:
           type: string
           description: Unique identifier for the agent

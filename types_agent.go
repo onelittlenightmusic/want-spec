@@ -36,6 +36,9 @@ type StateAccessField struct {
 
 // Capability represents an agent's functional capability with its dependencies.
 type Capability struct {
+	// apiVersion mywant.io/v1, kind Capability (resource.go).
+	APIVersion        string             `yaml:"apiVersion,omitempty" json:"apiVersion,omitempty"`
+	Kind              string             `yaml:"kind,omitempty" json:"kind,omitempty"`
 	Name              string             `yaml:"name" json:"name"`
 	Gives             []string           `yaml:"gives" json:"gives"`
 	Description       string             `yaml:"description,omitempty" json:"description,omitempty"`
@@ -52,6 +55,9 @@ type CapabilityYAML struct {
 
 // AgentEntryDef describes an agent registered via an agent-*.yaml file.
 type AgentEntryDef struct {
+	// apiVersion mywant.io/v1, kind Agent (resource.go).
+	APIVersion   string       `yaml:"apiVersion,omitempty" json:"apiVersion,omitempty"`
+	Kind         string       `yaml:"kind,omitempty" json:"kind,omitempty"`
 	Name         string       `yaml:"name" json:"name"`
 	Type         AgentType    `yaml:"type" json:"type"`
 	Runtime      AgentRuntime `yaml:"runtime,omitempty" json:"runtime,omitempty"`

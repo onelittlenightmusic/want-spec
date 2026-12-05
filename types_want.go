@@ -218,12 +218,55 @@ type WhenSpec struct {
 	FromGlobalParam string `json:"fromGlobalParam,omitempty" yaml:"fromGlobalParam,omitempty"`
 }
 
-// Want is the canonical DTO representing a single want.
-// It contains only the client-mutable fields (Metadata and Spec).
+// Want is the canonical document of a single want: apiVersion mywant.io/v1,
+// kind Want (resource.go), what it is (Metadata), what is wanted of it (Spec)
+// — the fields a client writes — and how it is going (Status), the engine's
+// to write: left out of what a client sends, and ignored when sent.
 // Runtime-only fields (goroutines, channels, state maps) live in the engine's internal Want type.
 type Want struct {
-	Metadata Metadata `json:"metadata" yaml:"metadata"`
-	Spec     WantSpec `json:"spec" yaml:"spec"`
+	APIVersion string      `json:"apiVersion,omitempty" yaml:"apiVersion,omitempty"`
+	Kind       string      `json:"kind,omitempty" yaml:"kind,omitempty"`
+	Metadata   Metadata    `json:"metadata" yaml:"metadata"`
+	Spec       WantSpec    `json:"spec" yaml:"spec"`
+	Status     *WantStatus `json:"status,omitempty" yaml:"status,omitempty"`
+}
+
+// WantStatus is how a want is going, as the engine says it.
+type WantStatus struct {
+	// Phase is where it is in its life: idle, reaching, achieved, failed,
+	// suspended, waiting_user_action, …
+	Phase string `json:"phase" yaml:"phase"`
+	// State is what it keeps (its type's state fields), by name.
+	State map[string]any `json:"state,omitempty" yaml:"state,omitempty"`
+	// FinalResult is its answer: the value of its type's finalResultField.
+	FinalResult any `json:"finalResult,omitempty" yaml:"finalResult,omitempty"`
+	// Hash changes whenever anything a page shows of it does (volatile
+	// fields and answers merely seen again left out).
+	Hash string `json:"hash,omitempty" yaml:"hash,omitempty"`
+	// UpdatedAt is when it last changed, RFC 3339.
+	UpdatedAt string `json:"updatedAt,omitempty" yaml:"updatedAt,omitempty"`
+}
+
+// UnmarshalJSON reads a status as an object, or — as the engine once wrote it,
+// and a client may still send back what it read — its phase alone ("reaching").
+func (st *WantStatus) UnmarshalJSON(b []byte) error {
+	var phase string
+	if json.Unmarshal(b, &phase) == nil {
+		*st = WantStatus{Phase: phase}
+		return nil
+	}
+	type plain WantStatus
+	return json.Unmarshal(b, (*plain)(st))
+}
+
+// UnmarshalYAML is UnmarshalJSON's, for YAML.
+func (st *WantStatus) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind == yaml.ScalarNode {
+		*st = WantStatus{Phase: node.Value}
+		return nil
+	}
+	type plain WantStatus
+	return node.Decode((*plain)(st))
 }
 
 // WantSpec contains the desired state configuration for a want

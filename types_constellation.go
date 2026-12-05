@@ -17,7 +17,7 @@ package want_spec
 //
 // The answers themselves are not members; the want is, as the hub.
 //
-//	GET    /api/v1/constellations                    ConstellationList (?kind=thing|want)
+//	GET    /api/v1/constellations                    ConstellationList (?memberKind=thing|want)
 //	POST   /api/v1/constellations                    ConstellationCreate → Constellation
 //	DELETE /api/v1/constellations?names=a,b          ConstellationsDeleted
 //	GET    /api/v1/constellations/{name}             Constellation
@@ -27,17 +27,21 @@ package want_spec
 //	POST   /api/v1/constellations/import             YAML []Constellation → ConstellationsImported
 //
 // Import makes each by Name (else ID), or joins one already there, and lays on
-// its Members, Color, Art, Capture and CaptureAt; Kind and MemberKinds are
+// its Members, Color, Art, Capture and CaptureAt; MemberKind and MemberKinds are
 // derived again, not read.
 //
 // See spec/constellation-spec.yaml.
 type Constellation struct {
+	// apiVersion mywant.io/v1, kind Constellation (resource.go).
+	APIVersion string `yaml:"apiVersion,omitempty" json:"apiVersion,omitempty"`
+	Kind       string `yaml:"kind,omitempty" json:"kind,omitempty"`
 	// ID is the same as Name.
 	ID string `yaml:"id" json:"id"`
 	// Name is what it is called and kept by: not empty, no '/'.
 	Name string `yaml:"name" json:"name"`
-	// Kind is what its members are, derived from them: thing, want or mixed.
-	Kind string `yaml:"kind" json:"kind"`
+	// MemberKind is what its members are, derived from them: thing, want or
+	// mixed. (Once its `kind`: kind now says what the document is.)
+	MemberKind string `yaml:"memberKind" json:"memberKind"`
 	// Color is its colour, "#rrggbb"; empty draws it in the default starlight.
 	Color string `yaml:"color,omitempty" json:"color,omitempty"`
 	// Art is the URL of a picture laid on the floor under it, maybe with a
@@ -57,19 +61,26 @@ type Constellation struct {
 	Labels map[string]string `yaml:"labels,omitempty" json:"labels,omitempty"`
 }
 
-// ConstellationList is GET /constellations.
+// ConstellationList is GET /constellations: apiVersion mywant.io/v1, kind
+// ConstellationList, its Items. Groups is the same list under its old name,
+// kept while clients read it.
 type ConstellationList struct {
-	Groups []Constellation `yaml:"groups" json:"groups"`
+	APIVersion string          `yaml:"apiVersion,omitempty" json:"apiVersion,omitempty"`
+	Kind       string          `yaml:"kind,omitempty" json:"kind,omitempty"`
+	Items      []Constellation `yaml:"items,omitempty" json:"items,omitempty"`
+	Groups     []Constellation `yaml:"groups" json:"groups"`
 }
 
 // ConstellationCreate is the body of POST /constellations. A name already
-// there folds the new members in. Kind decides nothing (each member is written
-// where it lives) but is still validated when given.
+// there folds the new members in. MemberKind decides nothing (each member is
+// written where it lives) but is still validated when given.
 type ConstellationCreate struct {
-	Name    string   `yaml:"name" json:"name"`
-	Kind    string   `yaml:"kind,omitempty" json:"kind,omitempty"`
-	Members []string `yaml:"members" json:"members"`
-	Color   string   `yaml:"color,omitempty" json:"color,omitempty"`
+	APIVersion string   `yaml:"apiVersion,omitempty" json:"apiVersion,omitempty"`
+	Kind       string   `yaml:"kind,omitempty" json:"kind,omitempty"`
+	Name       string   `yaml:"name" json:"name"`
+	MemberKind string   `yaml:"memberKind,omitempty" json:"memberKind,omitempty"`
+	Members    []string `yaml:"members" json:"members"`
+	Color      string   `yaml:"color,omitempty" json:"color,omitempty"`
 	// Capture is the tile it is a capture into (one of its members); empty, an order.
 	Capture string            `yaml:"capture,omitempty" json:"capture,omitempty"`
 	Labels  map[string]string `yaml:"labels,omitempty" json:"labels,omitempty"`
@@ -79,12 +90,12 @@ type ConstellationCreate struct {
 // is left as it is; Members reconciles membership to the set given; "" for
 // Color, Capture or CaptureAt clears it.
 type ConstellationUpdate struct {
-	Name      *string   `yaml:"name,omitempty" json:"name,omitempty"`
-	Members   *[]string `yaml:"members,omitempty" json:"members,omitempty"`
-	Kind      string    `yaml:"kind,omitempty" json:"kind,omitempty"`
-	Color     *string   `yaml:"color,omitempty" json:"color,omitempty"`
-	Capture   *string   `yaml:"capture,omitempty" json:"capture,omitempty"`
-	CaptureAt *string   `yaml:"captureAt,omitempty" json:"captureAt,omitempty"`
+	Name       *string   `yaml:"name,omitempty" json:"name,omitempty"`
+	Members    *[]string `yaml:"members,omitempty" json:"members,omitempty"`
+	MemberKind string    `yaml:"memberKind,omitempty" json:"memberKind,omitempty"`
+	Color      *string   `yaml:"color,omitempty" json:"color,omitempty"`
+	Capture    *string   `yaml:"capture,omitempty" json:"capture,omitempty"`
+	CaptureAt  *string   `yaml:"captureAt,omitempty" json:"captureAt,omitempty"`
 	// Labels, when given, replace its labels; an empty map clears them.
 	Labels *map[string]string `yaml:"labels,omitempty" json:"labels,omitempty"`
 }
@@ -102,7 +113,7 @@ type ConstellationsImported struct {
 	Imported []string `yaml:"imported" json:"imported"`
 }
 
-// Constellation kinds.
+// Constellation member kinds (MemberKind).
 const (
 	ConstellationKindThing = "thing"
 	ConstellationKindWant  = "want"

@@ -50,6 +50,14 @@ components:
         - catalog
         - value
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Thing. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Thing"]
         id:
           type: string
           description: Its identity, made once when it is added.
@@ -101,6 +109,14 @@ components:
         - icon
         - color
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Thing. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Thing"]
         id:
           type: string
           description: The entry's id (ThingEntry.id).

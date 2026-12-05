@@ -4,6 +4,12 @@ required:
   - metadata
   - spec
 properties:
+  apiVersion:
+    type: string
+    enum: ["mywant.io/v1"]
+  kind:
+    type: string
+    enum: ["Want"]
   metadata:
     $ref: '#/components/schemas/Metadata'
   spec:

@@ -14,7 +14,10 @@ components:
     # Root want type wrapper
     WantTypeWrapper:
       type: object
-      description: Root wrapper for want type definition
+      description: |
+        A want type's file as it has long been written: the definition under
+        wantType:. A file may instead be the definition itself, apiVersion
+        mywant.io/v1 and kind WantType at its top (WantTypeDefinition).
       required:
         - wantType
       properties:
@@ -29,6 +32,14 @@ components:
       required:
         - metadata
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — WantType. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["WantType"]
         metadata:
           $ref: '#/components/schemas/WantTypeMetadata'
         parameters:

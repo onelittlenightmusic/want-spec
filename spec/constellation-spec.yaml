@@ -53,9 +53,17 @@ components:
       required:
         - id
         - name
-        - kind
+        - memberKind
         - members
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Constellation. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Constellation"]
         id:
           type: string
           description: The same as name.
@@ -65,7 +73,7 @@ components:
           description: What it is called, and what it is kept by. Not empty, no '/'.
           pattern: '^[^/]+$'
           example: "ゴルフ"
-        kind:
+        memberKind:
           $ref: '#/components/schemas/ConstellationKind'
         color:
           type: string
@@ -109,7 +117,7 @@ components:
 
     ConstellationKind:
       type: string
-      description: What its members are — derived from them.
+      description: What its members are — derived from them (memberKind; once its kind).
       enum: ["thing", "want", "mixed"]
 
     ConstellationMemberKind:
@@ -118,10 +126,23 @@ components:
 
     ConstellationList:
       type: object
-      description: GET /constellations.
+      description: |
+        GET /constellations: apiVersion mywant.io/v1, kind ConstellationList,
+        its items. groups is the same list under its old name, kept while
+        clients read it.
       required:
         - groups
       properties:
+        apiVersion:
+          type: string
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          enum: ["ConstellationList"]
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Constellation'
         groups:
           type: array
           items:
@@ -132,16 +153,24 @@ components:
       type: object
       description: |
         The body of POST /constellations. A name already there folds the new
-        members in. kind decides nothing — each member is written where it
-        lives — but is still validated when given.
+        members in. memberKind decides nothing — each member is written where
+        it lives — but is still validated when given.
       required:
         - name
         - members
       properties:
+        apiVersion:
+          type: string
+          description: What it is written to — mywant.io/v1. Left out, taken to be that.
+          enum: ["mywant.io/v1"]
+        kind:
+          type: string
+          description: What it is — Constellation. Left out, taken to be what it was asked as; another kind is refused.
+          enum: ["Constellation"]
         name:
           type: string
           pattern: '^[^/]+$'
-        kind:
+        memberKind:
           $ref: '#/components/schemas/ConstellationKind'
         members:
           type: array
@@ -175,7 +204,7 @@ components:
           type: array
           items:
             type: string
-        kind:
+        memberKind:
           $ref: '#/components/schemas/ConstellationKind'
         color:
           type: string
