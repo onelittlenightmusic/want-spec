@@ -3,6 +3,7 @@ package want_spec
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -245,6 +246,33 @@ type WantStatus struct {
 	Hash string `json:"hash,omitempty" yaml:"hash,omitempty"`
 	// UpdatedAt is when it last changed, RFC 3339.
 	UpdatedAt string `json:"updatedAt,omitempty" yaml:"updatedAt,omitempty"`
+
+	// StateLabels says, of the fields in State that are not the want's
+	// current state, which they are: goal, plan or internal (a field left out
+	// is current).
+	StateLabels map[string]string `json:"stateLabels,omitempty" yaml:"stateLabels,omitempty"`
+	// StateTimestamps is when each field in State last changed.
+	StateTimestamps map[string]time.Time `json:"stateTimestamps,omitempty" yaml:"stateTimestamps,omitempty"`
+	// HiddenState is what it keeps that its type does not declare.
+	HiddenState map[string]any `json:"hiddenState,omitempty" yaml:"hiddenState,omitempty"`
+	// History is what it has been: its answers (resultHistory), states,
+	// parameters, logs — the engine's.
+	History any `json:"history,omitempty" yaml:"history,omitempty"`
+	// HistoryScope is "results" when History carries its answers alone.
+	HistoryScope string `json:"historyScope,omitempty" yaml:"historyScope,omitempty"`
+	// Connectivity is how many it takes in and gives out — the engine's.
+	Connectivity any `json:"connectivity,omitempty" yaml:"connectivity,omitempty"`
+	// ExposableFields are the state fields its type lets others read;
+	// ImportableFields, those it would have filled from elsewhere.
+	ExposableFields  []StateFieldRef `json:"exposableFields,omitempty" yaml:"exposableFields,omitempty"`
+	ImportableFields []StateFieldRef `json:"importableFields,omitempty" yaml:"importableFields,omitempty"`
+}
+
+// StateFieldRef names a state field of a want's type, and what it holds.
+type StateFieldRef struct {
+	Name    string `json:"name" yaml:"name"`
+	Type    string `json:"type,omitempty" yaml:"type,omitempty"`
+	SubType string `json:"subType,omitempty" yaml:"subType,omitempty"`
 }
 
 // UnmarshalJSON reads a status as an object, or — as the engine once wrote it,

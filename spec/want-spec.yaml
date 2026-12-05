@@ -112,6 +112,55 @@ components:
           type: string
           format: date-time
           description: When it last changed.
+        stateLabels:
+          type: object
+          description: Of the fields in state that are not current, which they are — goal, plan or internal.
+          additionalProperties:
+            type: string
+            enum: ["goal", "plan", "internal"]
+        stateTimestamps:
+          type: object
+          description: When each field in state last changed.
+          additionalProperties:
+            type: string
+            format: date-time
+        hiddenState:
+          type: object
+          description: What it keeps that its type does not declare.
+          additionalProperties: true
+        history:
+          type: object
+          description: What it has been — its answers (resultHistory), states, parameters, logs. The engine's.
+          additionalProperties: true
+        historyScope:
+          type: string
+          description: '"results" when history carries its answers alone.'
+        connectivity:
+          type: object
+          description: How many it takes in and gives out. The engine's.
+          additionalProperties: true
+        exposableFields:
+          type: array
+          description: The state fields its type lets others read.
+          items:
+            $ref: '#/components/schemas/StateFieldRef'
+        importableFields:
+          type: array
+          description: The state fields it would have filled from elsewhere.
+          items:
+            $ref: '#/components/schemas/StateFieldRef'
+      additionalProperties: false
+
+    StateFieldRef:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        subType:
+          type: string
       additionalProperties: false
 
     # Want metadata with name, type, labels, owner references
