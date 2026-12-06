@@ -1,0 +1,237 @@
+openapi: 3.0.3
+info:
+  title: MyWant Murmur Schema
+  description: |
+    A murmur is something said on the board: a want's answer at one of its
+    type's timings, a character's line, or what came from off the board — a
+    link, words or a photo's reading shared from a phone. It is heard by the
+    wants whose spec.hear names who said it, woken to answer; their answers
+    are murmurs too (replyTo).
+
+    A murmur is not a notice. A notice is told to the person (a badge, a
+    push, read and rated by them); a murmur is said for the wants on the
+    board. A timing may do either or both: the two then name the same answer
+    (output), each its own thing.
+
+    A murmur stays as it was said: its spec is not changed afterwards. What
+    became of it — who heard it, and their answers — is its status.
+
+      GET  /api/v1/murmurs[?from=&to=&type=&timing=&since=&limit=]  MurmurList, newest first
+      GET  /api/v1/murmurs?watch=true[&…]                           each new Murmur, as it is said (SSE)
+      GET  /api/v1/murmurs/{id}                                     Murmur
+      POST /api/v1/murmurs                                          Murmur (from Outside, to a want)
+                                                                    → Murmur, as kept
+      GET  /api/v1/wants/{id}/murmurs?as=speaker|hearer             MurmurList
+      POST /api/v1/wants/{id}/reading-prompt                        ReadingPromptRequest → ReadingPrompt
+
+    From outside. What is shared from a phone or a browser is a murmur from
+    Outside said to one want, which hears it when its spec.hear names
+    any-outside (its timings, if named, among text, url and photo). A photo
+    is never sent: the device reads its words and what its file says, asks
+    the want for the reading prompt, runs its own model on it, and sends the
+    words, the file's facts and the model's answer as the murmur's reading;
+    the engine keeps only the values that are in the words.
+
+    ?format=yaml (or Accept: application/yaml) hands any of these as YAML.
+  version: 1.0.0
+  contact:
+    name: MyWant
+    url: https://github.com/onelittlenightmusic/MyWant
+
+paths: {}
+
+components:
+  schemas:
+    Murmur:
+      type: object
+      required: [metadata, spec]
+      properties:
+        apiVersion:
+          type: string
+          enum: [mywant.io/v1]
+        kind:
+          type: string
+          enum: [Murmur]
+        metadata:
+          type: object
+          properties:
+            id:
+              type: string
+              description: The engine's, given when it is said; left out of one sent.
+            at:
+              type: string
+              format: date-time
+              description: When it was said, the engine's.
+            labels:
+              type: object
+              additionalProperties: {type: string}
+              description: |
+                What it is about and why it was said: time (RFC3339), place (a
+                name or "lat,lon"), reason (timing | heard | outside).
+        spec:
+          $ref: '#/components/schemas/MurmurSpec'
+        status:
+          $ref: '#/components/schemas/MurmurStatus'
+      example:
+        apiVersion: mywant.io/v1
+        kind: Murmur
+        metadata:
+          id: outside-1765008312000000000
+          at: "2026-12-06T08:05:12Z"
+          labels: {reason: outside, time: "2026-12-06T07:58:00+09:00"}
+        spec:
+          from: {kind: Outside, name: iPhone の共有}
+          to: {kind: Want, id: want-123, name: ゴルフの記録, type: smartgolf_check_reserved}
+          timings: [photo]
+          text: "score: 87（+15）"
+          reading:
+            from: photo
+            lines: ["SCORE CARD | Nature 富士 | 2026-12-06 07:58:00", "Player 1 | 87（+15）"]
+            meta: {taken_at: "2026-12-06 07:58"}
+            fields: {score: "87（+15）", played_at: "2026-12-06 07:58:00"}
+        status:
+          heardBy:
+            - {wantId: want-123, wantName: ゴルフの記録, at: "2026-12-06T08:05:13Z"}
+    MurmurSpec:
+      type: object
+      required: [from]
+      properties:
+        from:
+          $ref: '#/components/schemas/MurmurParty'
+        to:
+          allOf: [{$ref: '#/components/schemas/MurmurParty'}]
+          description: |
+            The one it was said to — a want, for what is shared from outside.
+            None: said on the board, heard by whoever hears its speaker.
+        timings:
+          type: array
+          items: {type: string}
+          description: |
+            The moments it was said at: its speaker's type's timings, or for
+            one from outside what it holds (text, url, photo).
+        text:
+          type: string
+        url:
+          type: string
+        output:
+          type: object
+          description: The answer it told of, by its id in the want's history.
+          required: [wantId, id]
+          properties:
+            wantId: {type: string}
+            id: {type: string}
+        fields:
+          type: object
+          additionalProperties: true
+          description: The answer's fields as told, or what came from outside beside its words.
+        change:
+          type: array
+          items:
+            type: object
+            required: [kind, field]
+            properties:
+              kind: {type: string}
+              field: {type: string}
+              from: {}
+              to: {}
+              items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    key: {type: string}
+                    value: {}
+        advice:
+          type: array
+          items:
+            type: object
+            required: [kind, item]
+            properties:
+              kind: {type: string}
+              item: {type: string}
+              why: {type: string}
+        reading:
+          $ref: '#/components/schemas/Reading'
+        replyTo:
+          type: string
+          description: The murmur this one answers.
+    MurmurParty:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [Want, Character, Outside]
+        id:
+          type: string
+          description: The want's or character's id; none for outside.
+        name:
+          type: string
+          description: Its name — for outside, where it came from.
+        type:
+          type: string
+          description: A want's type.
+    MurmurStatus:
+      type: object
+      properties:
+        heardBy:
+          type: array
+          items:
+            type: object
+            required: [wantId, at]
+            properties:
+              wantId: {type: string}
+              wantName: {type: string}
+              at: {type: string, format: date-time}
+              replyId:
+                type: string
+                description: Its answer, a murmur of its own.
+    MurmurList:
+      type: object
+      required: [items]
+      properties:
+        apiVersion: {type: string, enum: [mywant.io/v1]}
+        kind: {type: string, enum: [MurmurList]}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Murmur'}
+    Reading:
+      type: object
+      description: What was read from a photo (or words) — never the photo.
+      properties:
+        from:
+          type: string
+          enum: [photo, text, url]
+        lines:
+          type: array
+          items: {type: string}
+          description: The words in reading order; a photo's row one line, its cells joined by " | ".
+        meta:
+          type: object
+          additionalProperties: {type: string}
+          description: What a photo's file says — taken_at, place ("lat,lon"), camera, size.
+        fields:
+          type: object
+          additionalProperties: {type: string}
+          description: The values read by the want type's reading rules, only ones in the words.
+        answer:
+          type: string
+          description: The device's model's answer to the reading prompt, sent to be read into fields; not kept.
+    ReadingPromptRequest:
+      type: object
+      required: [lines]
+      properties:
+        from: {type: string, enum: [photo, text, url]}
+        lines:
+          type: array
+          items: {type: string}
+    ReadingPrompt:
+      type: object
+      required: [fields]
+      properties:
+        prompt:
+          type: string
+          description: What to ask a model of the words; none when the want's type reads nothing from such a thing.
+        fields:
+          type: array
+          items: {type: string}

@@ -187,6 +187,8 @@ components:
             description:
               type: string
               description: What it does, said as an action (「盤面で花火を上げる」).
+        reading:
+          $ref: '#/components/schemas/ReadingDef'
         requestAsNew:
           type: boolean
           description: |
@@ -790,6 +792,51 @@ components:
       additionalProperties: false
 
     # How a want of the type is asked for, in words
+    ReadingDef:
+      type: object
+      description: |
+        What a want of this type reads from a photo (or words) handed to it —
+        shared to it from outside, or joined to one of its answers. The words
+        of a photo and what its file says are read on the device that has it
+        (the photo never leaves it); the engine writes a model's prompt from
+        these rules (POST /wants/{id}/reading-prompt), and keeps only the
+        values in the words. A type without it may still say it in its labels
+        photo-reading (about), photo-fields (fields, one a line
+        "name | word, word | rule") and photo-match (match).
+      required: [fields]
+      properties:
+        about:
+          type: string
+          description: What such a photo (or words) is, for the model.
+          example: "A SmartGolf score card: the course, when it was played, the par and the player's strokes for each hole, and the player's total."
+        from:
+          type: array
+          description: What it reads. None — photos.
+          items:
+            type: string
+            enum: [photo, text, url]
+        match:
+          type: string
+          description: The field whose time joins a photo to the answer it goes with.
+          example: played_at
+        fields:
+          type: array
+          items:
+            type: object
+            required: [name, rule]
+            properties:
+              name:
+                type: string
+                description: The field's name; kept on a photo as photo-<name>.
+                example: score
+              words:
+                type: array
+                items: {type: string}
+                description: What a question asks for it by.
+                example: [スコア, 打数, score]
+              rule:
+                type: string
+                description: How it is read from the words, for the model.
     AskDef:
       type: object
       description: |

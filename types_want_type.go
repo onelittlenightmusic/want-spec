@@ -52,6 +52,11 @@ type WantTypeDefinition struct {
 	// Hearing: what a want of this type does with a murmur it heard (spec.hear)
 	// — told to the person choosing what it hears. None: it answers in a word.
 	Hearing *HearingDef `json:"hearing,omitempty" yaml:"hearing,omitempty"`
+	// Reading: what a want of this type reads from a photo (or words) handed
+	// to it — shared from outside, or joined to its answer (types_reading.go).
+	// A type with none reads nothing; its photo-* labels still say it
+	// (ReadingOf).
+	Reading *ReadingDef `json:"reading,omitempty" yaml:"reading,omitempty"`
 	// Asks: how a person asks for a want of this type, in words, and what it
 	// is to be made with — what reads requests (the robot, Laya) learns from
 	// them and is tested on them. Not Examples, which show a want's YAML.

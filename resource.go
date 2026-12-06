@@ -21,6 +21,7 @@ import "fmt"
 //	CharacterSkill metadata, spec
 //	Plan           metadata, spec
 //	Act            metadata, spec, status
+//	Murmur         metadata, spec, status (something said on the board)
 //
 // A list of them is {apiVersion, kind: <Kind>List, items: [...]} (ListKind).
 const (
@@ -31,6 +32,7 @@ const (
 	AgentKind         = "Agent"
 	CapabilityKind    = "Capability"
 	ConstellationKind = "Constellation"
+	MurmurKind        = "Murmur"
 )
 
 // TypeMeta is what a document says it is: apiVersion and kind.
