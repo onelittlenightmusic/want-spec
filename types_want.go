@@ -135,12 +135,21 @@ type CorrelationEntry struct {
 	DataType string   `json:"dataType,omitempty" yaml:"dataType,omitempty"`
 }
 
-// Metadata contains want identification and classification info
+// Metadata contains want identification and classification info.
+//
+// Labels and annotations, as a Kubernetes object has them: labels are what a
+// want is told apart and chosen by (a using selector, a filter, its aliases,
+// whose it is); annotations are what is said of it that chooses nothing —
+// where it stands on the board (mywant.io/canvas-x, -y, -rotation, …), when it
+// was made, its picture — written by the board and the engine, free to change
+// as often as it moves. What a want's type says of every want of it (its
+// icon, how the robot asks for it) is the type's labels, not the want's.
 type Metadata struct {
 	ID              string             `json:"id,omitempty" yaml:"id,omitempty"`
 	Name            string             `json:"name" yaml:"name"`
 	Type            string             `json:"type" yaml:"type"`
 	Labels          map[string]string  `json:"labels" yaml:"labels"`
+	Annotations     map[string]string  `json:"annotations,omitempty" yaml:"annotations,omitempty"`
 	OwnerReferences []OwnerReference   `json:"ownerReferences,omitempty" yaml:"ownerReferences,omitempty"`
 	UpdatedAt       int64              `json:"updatedAt" yaml:"-"`
 	IsSystemWant    bool               `json:"isSystemWant,omitempty" yaml:"isSystemWant,omitempty"`

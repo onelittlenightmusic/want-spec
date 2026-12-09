@@ -188,6 +188,18 @@ components:
             role: "processor"
             category: "data-processing"
             stage: "initial"
+        annotations:
+          type: object
+          description: |
+            What is said of the want that chooses nothing — unlike labels, never
+            matched by a selector: where it stands on the board, when it was
+            made, its picture. Written by the board and the engine.
+          additionalProperties:
+            type: string
+          example:
+            mywant.io/canvas-x: "4"
+            mywant.io/canvas-y: "7"
+            mywant.io/created-at: "2026-12-10T09:00:00+09:00"
         ownerReferences:
           type: array
           description: References to owner wants for hierarchical management
