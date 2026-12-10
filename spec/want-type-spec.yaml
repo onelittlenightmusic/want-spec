@@ -639,6 +639,46 @@ components:
             requires: reschedule, notify, rebook, retry …), of any type's. One
             nobody hears, the robot proposes asking a want of this type for it.
           example: [reschedule]
+        returns:
+          $ref: '#/components/schemas/CapabilityReturns'
+      additionalProperties: false
+
+    CapabilityReturns:
+      type: object
+      description: |
+        A capability answered as data, not in words: the items in a state
+        field, each with its key and its labels. What another want asks of
+        this one (an inquiry) — read as the want stands: no model, the want
+        not run again, nothing changed. Such a capability can be found by
+        the labels it gives (one that gives time answers "what is coming").
+      required:
+        - from
+      properties:
+        from:
+          type: string
+          description: The state field the items are in — a list, or one item
+          example: reservations
+        key:
+          type: string
+          description: |
+            The field an item is known by, answer to answer. Left out, the
+            engine's own: its id, key, where and when, url.
+          example: datetime_rfc3339
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+          description: |
+            What an item is in set words — time (RFC3339), end (RFC3339),
+            place, title, url — each the field that holds it, or words with
+            {field} in them (an empty field left out of them; every one
+            empty, the label left out). Left out, time and place are read off the item's
+            own fields.
+          example:
+            time: datetime_rfc3339
+            place: store
+            title: "ゴルフ {store} {room}"
+            url: url
       additionalProperties: false
 
     MonitorCapabilityDef:

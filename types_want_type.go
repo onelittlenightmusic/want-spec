@@ -375,6 +375,27 @@ type WantCapabilityDef struct {
 	// Requires: reschedule, notify, rebook, retry …) — of any type's. One
 	// nobody hears, the robot proposes asking a want of this type for it.
 	Attends []string `json:"attends,omitempty" yaml:"attends,omitempty"`
+	// Returns: answered as data, not in words — the list (or the one item)
+	// in a state field, each item with its key and its labels. What another
+	// want asks of this one (its inquiry), read as it stands: no model, the
+	// want not run again, nothing changed.
+	Returns *CapabilityReturns `json:"returns,omitempty" yaml:"returns,omitempty"`
+}
+
+// CapabilityReturns is what a capability answers as data: the items in the
+// state field From, each known by Key and said by Labels.
+type CapabilityReturns struct {
+	// From is the state field the items are in: a list, or one item.
+	From string `json:"from" yaml:"from"`
+	// Key is the field an item is known by, answer to answer. Empty: the
+	// engine's own (its id, key, where and when, url).
+	Key string `json:"key,omitempty" yaml:"key,omitempty"`
+	// Labels: what an item is in set words — time (RFC3339), place, title,
+	// url, end (RFC3339) — each the field that holds it, or words with
+	// {field} in them ("ゴルフ {store} {room}": an empty field left out of
+	// them, every one empty the label left out). Left out, the engine reads
+	// time and place off the item's own fields.
+	Labels map[string]string `json:"labels,omitempty" yaml:"labels,omitempty"`
 }
 
 // AgentDef defines agent integration for a want type
