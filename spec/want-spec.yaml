@@ -340,6 +340,24 @@ components:
               type: array
               items: {type: string}
           additionalProperties: false
+        answer:
+          type: object
+          description: |
+            Whom the want answers by its type's capabilities, by their names:
+            want — the wants on the board (the robot is one); outside — the
+            outside too, whoever asks from off the board, a person or another
+            agent alike (its Agent Card), as hear's any-outside hears them.
+            One answered to the outside is answered to the wants as well. A
+            list left out is the type's own: every capability to the wants,
+            none to the outside; an empty one, none.
+          properties:
+            want:
+              type: array
+              items: {type: string}
+            outside:
+              type: array
+              items: {type: string}
+          additionalProperties: false
         hear:
           type: array
           description: |

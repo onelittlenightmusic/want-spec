@@ -316,6 +316,18 @@ type VoiceSpec struct {
 	Notify *[]string `json:"notify,omitempty" yaml:"notify,omitempty"`
 }
 
+// AnswerSpec is whom a want answers by its type's capabilities
+// (WantCapabilityDef), by their names: Want, the wants on the board (the
+// robot is one); Outside, the outside too — whoever asks from off the board,
+// a person or another agent alike (its Agent Card), as spec.hear's
+// any-outside hears them. One answered to the outside is answered to the
+// wants as well. A list left out is the type's own: every capability to the
+// wants, none to the outside; an empty one, none.
+type AnswerSpec struct {
+	Want    *[]string `json:"want,omitempty" yaml:"want,omitempty"`
+	Outside *[]string `json:"outside,omitempty" yaml:"outside,omitempty"`
+}
+
 // HearSpec is one kind of murmur a want hears: from wants of Type, at Timings
 // (its type's timing names), from the Nearest of them to it on the board
 // (default 1) — so a want hears what is said near it, not across the board.
@@ -355,6 +367,10 @@ type WantSpec struct {
 	// Hear: whose murmurs the want hears — other wants' timings it is woken
 	// by, to answer in its Progress (Want.Hear) or in its voice.
 	Hear []HearSpec `json:"hear,omitempty" yaml:"hear,omitempty"`
+	// Answer: whom the want answers by its type's capabilities — the wants
+	// on the board, and the outside too. Unset, every one to the wants, none
+	// to the outside.
+	Answer *AnswerSpec `json:"answer,omitempty" yaml:"answer,omitempty"`
 
 	// UnknownFields is populated by UnmarshalJSON / UnmarshalYAML when the input
 	// contains keys that this version of the spec does not recognise.  It is

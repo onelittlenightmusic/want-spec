@@ -59,6 +59,7 @@ var knownWantSpecJSONFields = func() map[string]struct{} {
 		"alerts",
 		"voice",
 		"hear",
+		"answer",
 	}
 	m := make(map[string]struct{}, len(fields))
 	for _, f := range fields {
@@ -112,6 +113,7 @@ func (s *WantSpec) UnmarshalJSON(data []byte) error {
 		Alerts              []AlertRule          `json:"alerts,omitempty"`
 		Voice               *VoiceSpec           `json:"voice,omitempty"`
 		Hear                []HearSpec           `json:"hear,omitempty"`
+		Answer              *AnswerSpec          `json:"answer,omitempty"`
 	}
 	var raw struct {
 		wantSpecKnown
@@ -134,6 +136,7 @@ func (s *WantSpec) UnmarshalJSON(data []byte) error {
 	s.Alerts = raw.Alerts
 	s.Voice = raw.Voice
 	s.Hear = raw.Hear
+	s.Answer = raw.Answer
 
 	// ── Step 3: detect unknown fields ───────────────────────────────────────
 	// Populate UnknownFields so callers can log schema-drift warnings.
@@ -187,6 +190,7 @@ var knownWantSpecYAMLFields = func() map[string]struct{} {
 		"alerts",
 		"voice",
 		"hear",
+		"answer",
 	}
 	m := make(map[string]struct{}, len(fields))
 	for _, f := range fields {
@@ -220,6 +224,7 @@ func (s *WantSpec) UnmarshalYAML(value *yaml.Node) error {
 		Alerts              []AlertRule          `yaml:"alerts,omitempty"`
 		Voice               *VoiceSpec           `yaml:"voice,omitempty"`
 		Hear                []HearSpec           `yaml:"hear,omitempty"`
+		Answer              *AnswerSpec          `yaml:"answer,omitempty"`
 	}
 
 	var paramsNode *yaml.Node
@@ -267,6 +272,7 @@ func (s *WantSpec) UnmarshalYAML(value *yaml.Node) error {
 	s.Alerts = rest.Alerts
 	s.Voice = rest.Voice
 	s.Hear = rest.Hear
+	s.Answer = rest.Answer
 
 	// ── params: object or sequence ───────────────────────────────────────────
 	if paramsNode == nil {
