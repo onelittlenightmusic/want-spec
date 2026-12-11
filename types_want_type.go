@@ -366,6 +366,9 @@ type MonitorCapabilityDef struct {
 type WantCapabilityDef struct {
 	Name        string `json:"name" yaml:"name"`
 	Description string `json:"description" yaml:"description"`
+	// Icon is what it is asked about, as an icon — a timing icon's name
+	// (lucide, kebab-case: "music", "calendar", "flag").
+	Icon string `json:"icon,omitempty" yaml:"icon,omitempty"`
 	// Reads: answers | answer_photos | state.
 	Reads  []string `json:"reads,omitempty" yaml:"reads,omitempty"`
 	Prompt string   `json:"prompt,omitempty" yaml:"prompt,omitempty"`
