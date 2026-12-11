@@ -52,6 +52,9 @@ type CharacterSpec struct {
 	Color string `yaml:"color,omitempty" json:"color,omitempty"`
 	// Shape is the outline they stand in ("circle", "star", …).
 	Shape string `yaml:"shape,omitempty" json:"shape,omitempty"`
+	// About is who they are, in their own words — what their mouth's
+	// capability "about" answers with, first.
+	About string `yaml:"about,omitempty" json:"about,omitempty"`
 	// Timings: the moments worth telling of, as a want type's are — If,
 	// OnChange, OnIncrease, OnDecrease read off the character's state
 	// (CharacterState*), Murmur (said in their bubble) and Notify (a notice

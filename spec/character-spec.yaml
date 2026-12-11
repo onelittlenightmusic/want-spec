@@ -83,6 +83,13 @@ components:
           type: string
           description: The outline they stand in.
           example: "circle"
+        about:
+          type: string
+          description: |
+            Who they are, in their own words — what their mouth's capability
+            "about" answers with, first (with their name, mind, home and what
+            they hear).
+          example: "盤面の案内役。乗り換えと天気が得意"
         timings:
           type: array
           description: |
