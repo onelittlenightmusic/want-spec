@@ -194,6 +194,12 @@ type ParameterDef struct {
 	// 「国分寺までの乗り換え」 is the walk to 国分寺. A value said always wins;
 	// empty, not filled.
 	Context string `json:"context,omitempty" yaml:"context,omitempty"`
+	// Group is the group the parameter is shown in with others: parameters of
+	// one group are drawn together, and a faint rule is drawn between groups.
+	// A route's from and to are one group (route), its time and whether that is
+	// the arrival or the departure another (when). Empty: the GUI groups it by
+	// its subType (places together, times together, the rest together).
+	Group string `json:"group,omitempty" yaml:"group,omitempty"`
 }
 
 // ContextKind is one kind of what a person is about now (ParameterDef.Context):

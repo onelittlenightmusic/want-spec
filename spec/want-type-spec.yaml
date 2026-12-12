@@ -375,6 +375,15 @@ components:
               people      party_size (a number), who (with whom)
               interest    topic (what they are doing), subject (a team, event, artist followed)
               preference  mode (walking/cycling/driving/transit), budget, cuisine
+        group:
+          type: string
+          description: |
+            The group the parameter is shown in with others: parameters of one
+            group are drawn together, a faint rule between groups — a route's
+            from and to are one (route), its time and arrive_type another
+            (when). Left out, it is grouped by its subType (places together,
+            times together, the rest together).
+          pattern: '^[a-z][a-z0-9_]*$'
         subType:
           type: string
           description: |
