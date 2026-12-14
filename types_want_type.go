@@ -52,6 +52,11 @@ type WantTypeDefinition struct {
 	// Hearing: what a want of this type does with a murmur it heard (spec.hear)
 	// — told to the person choosing what it hears. None: it answers in a word.
 	Hearing *HearingDef `json:"hearing,omitempty" yaml:"hearing,omitempty"`
+	// Voice: what a want of this type says when someone stands on it, written
+	// as words rather than a voice script — the type's own lines, and lines
+	// for where it stands. A voice script beside the type says it instead;
+	// left out, the engine's own words (where it stands, else hello).
+	Voice *TypeVoiceDef `json:"voice,omitempty" yaml:"voice,omitempty"`
 	// Reading: what a want of this type reads from a photo (or words) handed
 	// to it — shared from outside, or joined to its answer (types_reading.go).
 	// A type with none reads nothing; its photo-* labels still say it
@@ -96,6 +101,19 @@ const (
 type HearingDef struct {
 	Kind        string `json:"kind,omitempty" yaml:"kind,omitempty"`
 	Description string `json:"description,omitempty" yaml:"description,omitempty"`
+}
+
+// TypeVoiceDef is a type's words for the one standing on its want. Locale:
+// the language they are written in (en, ja), translated from it into the
+// language each reader reads the board in. Lines: what it says (one picked,
+// and kept until the want changes). Status: what it says instead while it
+// stands somewhere — keyed by the want's status (waiting_user_action, failed,
+// achieved …); a status not given is said in the engine's words for it, and
+// where it has none (reaching, achieved), with Lines.
+type TypeVoiceDef struct {
+	Locale string              `json:"locale,omitempty" yaml:"locale,omitempty"`
+	Lines  []string            `json:"lines,omitempty" yaml:"lines,omitempty"`
+	Status map[string][]string `json:"status,omitempty" yaml:"status,omitempty"`
 }
 
 // TimingDef is one moment worth telling of, among a type's answers. The want

@@ -187,6 +187,34 @@ components:
             description:
               type: string
               description: What it does, said as an action (「盤面で花火を上げる」).
+        voice:
+          type: object
+          description: |
+            What a want of this type says when someone stands on it, written
+            as words rather than a voice script (<type>.voice.py, which says
+            it instead when there is one). Left out, the engine's own words:
+            where the want stands, else hello. Translated like any line.
+          properties:
+            locale:
+              type: string
+              description: |
+                The language the lines are written in (en, ja) — translated
+                from it into the language each reader reads the board in.
+              example: en
+            lines:
+              type: array
+              items: {type: string}
+              description: What it says — one picked, kept until the want changes.
+            status:
+              type: object
+              additionalProperties:
+                type: array
+                items: {type: string}
+              description: |
+                What it says instead while it stands somewhere, keyed by the
+                want's status (waiting_user_action, failed, achieved …). A
+                status not given is said in the engine's words for it, and
+                where it has none (reaching, achieved), with lines.
         reading:
           $ref: '#/components/schemas/ReadingDef'
         requestAsNew:
