@@ -433,6 +433,16 @@ type CapabilitySuggest struct {
 	// same answer found again still shows it was done. Left out, the
 	// engine's own words.
 	Done string `json:"done,omitempty" yaml:"done,omitempty"`
+	// Open: for a capability that opens a place on a page (goto), the
+	// fields of the answer it is in — the page (URL) and the values its way
+	// is filled with (GotoValues). Left out: url and goto_values.
+	Open *SuggestOpen `json:"open,omitempty" yaml:"open,omitempty"`
+}
+
+// SuggestOpen names the fields of an answer a place on a page is in.
+type SuggestOpen struct {
+	URL        string `json:"url,omitempty" yaml:"url,omitempty"`
+	GotoValues string `json:"goto_values,omitempty" yaml:"goto_values,omitempty"`
 }
 
 // CapabilityReturns is what a capability answers as data: the items in the
