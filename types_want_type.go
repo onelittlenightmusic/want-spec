@@ -415,7 +415,10 @@ type WantCapabilityDef struct {
 }
 
 // CapabilitySuggest is when a capability is offered to a visitor, and the
-// fact it is offered on. Each named condition holds, or it is not offered:
+// fact it is offered on. Taken, the capability is done: a standard one with
+// an action of the server's own, one answered when asked (asked of the
+// robot for them), or, as it says, a page opened (Open), another want
+// walked to (Walk), the want's card opened (Show). Each named condition holds, or it is not offered:
 // If, a field of the answer that is truthy; After / Before, a time field of
 // the answer (RFC3339, or HH:MM on the answer's day) that now is past / not
 // yet past; Within, with Before, how soon it must come (a Go duration:
@@ -437,6 +440,11 @@ type CapabilitySuggest struct {
 	// fields of the answer it is in — the page (URL) and the values its way
 	// is filled with (GotoValues). Left out: url and goto_values.
 	Open *SuggestOpen `json:"open,omitempty" yaml:"open,omitempty"`
+	// Walk: a want type to walk them to (the nearest want of it on the
+	// board) — the place the offer is about is another want's.
+	Walk string `json:"walk,omitempty" yaml:"walk,omitempty"`
+	// Show: the want's own card opened, where what it offers is shown.
+	Show bool `json:"show,omitempty" yaml:"show,omitempty"`
 }
 
 // SuggestOpen names the fields of an answer a place on a page is in.
