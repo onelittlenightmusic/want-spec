@@ -41,11 +41,11 @@ func TestVisitorAndSuggestRoundTrip(t *testing.T) {
 		t.Fatalf("visitor %+v unknown %v", y.Answer, y.UnknownFields)
 	}
 	var c WantCapabilityDef
-	src := "name: restart\ndescription: 調べ直す\nsuggest:\n  after: departure\n  fact: 前の答えは{departure}発\n"
+	src := "name: restart\ndescription: 調べ直す\nsuggest:\n  after: departure\n  fact: 前の答えは{departure}発\n  done: '{departure}発だよ'\n"
 	if err := yaml.Unmarshal([]byte(src), &c); err != nil {
 		t.Fatal(err)
 	}
-	if c.Suggest == nil || c.Suggest.After != "departure" || c.Suggest.Fact != "前の答えは{departure}発" {
+	if c.Suggest == nil || c.Suggest.After != "departure" || c.Suggest.Fact != "前の答えは{departure}発" || c.Suggest.Done != "{departure}発だよ" {
 		t.Fatalf("suggest %+v", c.Suggest)
 	}
 	out, _ := json.Marshal(c)

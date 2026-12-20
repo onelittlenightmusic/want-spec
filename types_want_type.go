@@ -428,6 +428,11 @@ type CapabilitySuggest struct {
 	Before string `json:"before,omitempty" yaml:"before,omitempty"`
 	Within string `json:"within,omitempty" yaml:"within,omitempty"`
 	Fact   string `json:"fact" yaml:"fact"`
+	// Done: what is said once it is done, with {field} for the fields of
+	// the answer it came to ("調べ直したよ。{departure}発だよ") — so the
+	// same answer found again still shows it was done. Left out, the
+	// engine's own words.
+	Done string `json:"done,omitempty" yaml:"done,omitempty"`
 }
 
 // CapabilityReturns is what a capability answers as data: the items in the
