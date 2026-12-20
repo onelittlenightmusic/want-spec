@@ -317,7 +317,8 @@ type VoiceSpec struct {
 }
 
 // AnswerSpec is whom a want answers by its type's capabilities
-// (WantCapabilityDef), by their names: Want, the wants on the board (the
+// (WantCapabilityDef), by their names — and Visitor, what it offers whoever
+// stays on it: Want, the wants on the board (the
 // robot is one); Outside, the outside too — whoever asks from off the board,
 // a person or another agent alike (its Agent Card), as spec.hear's
 // any-outside hears them. One answered to the outside is answered to the
@@ -326,6 +327,10 @@ type VoiceSpec struct {
 type AnswerSpec struct {
 	Want    *[]string `json:"want,omitempty" yaml:"want,omitempty"`
 	Outside *[]string `json:"outside,omitempty" yaml:"outside,omitempty"`
+	// Visitor: the capabilities it may offer whoever stays on it (those
+	// whose type says when: WantCapabilityDef.Suggest). Left out, every one
+	// that says when; an empty list, none.
+	Visitor *[]string `json:"visitor,omitempty" yaml:"visitor,omitempty"`
 }
 
 // HearSpec is one kind of murmur a want hears: from wants of Type, at Timings

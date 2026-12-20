@@ -407,6 +407,27 @@ type WantCapabilityDef struct {
 	// want asks of this one (its inquiry), read as it stands: no model, the
 	// want not run again, nothing changed.
 	Returns *CapabilityReturns `json:"returns,omitempty" yaml:"returns,omitempty"`
+	// Suggest: when the want offers this to whoever stays on it (a visitor,
+	// spec.answer.visitor) — read off its answer as it is now, never a
+	// model's judgement. The first of the type's capabilities whose suggest
+	// holds is the one offered.
+	Suggest *CapabilitySuggest `json:"suggest,omitempty" yaml:"suggest,omitempty"`
+}
+
+// CapabilitySuggest is when a capability is offered to a visitor, and the
+// fact it is offered on. Each named condition holds, or it is not offered:
+// If, a field of the answer that is truthy; After / Before, a time field of
+// the answer (RFC3339, or HH:MM on the answer's day) that now is past / not
+// yet past; Within, with Before, how soon it must come (a Go duration:
+// "60m"). Fact: what is said about it, with {field} for the answer's fields
+// ("前の答えは{departure}発"); the words are made from it, and say no number
+// it does not hold.
+type CapabilitySuggest struct {
+	If     string `json:"if,omitempty" yaml:"if,omitempty"`
+	After  string `json:"after,omitempty" yaml:"after,omitempty"`
+	Before string `json:"before,omitempty" yaml:"before,omitempty"`
+	Within string `json:"within,omitempty" yaml:"within,omitempty"`
+	Fact   string `json:"fact" yaml:"fact"`
 }
 
 // CapabilityReturns is what a capability answers as data: the items in the

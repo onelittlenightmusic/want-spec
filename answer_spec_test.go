@@ -29,3 +29,29 @@ func TestWantSpecAnswerRoundTrips(t *testing.T) {
 		t.Fatalf("round trip %s", out)
 	}
 }
+
+// What a want offers whoever stays on it: spec.answer.visitor, and when a
+// capability is offered (its suggest).
+func TestVisitorAndSuggestRoundTrip(t *testing.T) {
+	var y WantSpec
+	if err := yaml.Unmarshal([]byte("params: {}\nanswer:\n  visitor: [restart]\n"), &y); err != nil {
+		t.Fatal(err)
+	}
+	if y.Answer == nil || y.Answer.Visitor == nil || (*y.Answer.Visitor)[0] != "restart" || len(y.UnknownFields) != 0 {
+		t.Fatalf("visitor %+v unknown %v", y.Answer, y.UnknownFields)
+	}
+	var c WantCapabilityDef
+	src := "name: restart\ndescription: 調べ直す\nsuggest:\n  after: departure\n  fact: 前の答えは{departure}発\n"
+	if err := yaml.Unmarshal([]byte(src), &c); err != nil {
+		t.Fatal(err)
+	}
+	if c.Suggest == nil || c.Suggest.After != "departure" || c.Suggest.Fact != "前の答えは{departure}発" {
+		t.Fatalf("suggest %+v", c.Suggest)
+	}
+	out, _ := json.Marshal(c)
+	var back WantCapabilityDef
+	_ = json.Unmarshal(out, &back)
+	if back.Suggest == nil || back.Suggest.After != "departure" {
+		t.Fatalf("round trip %s", out)
+	}
+}
