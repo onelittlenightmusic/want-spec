@@ -412,6 +412,9 @@ type WantCapabilityDef struct {
 	// model's judgement. The first of the type's capabilities whose suggest
 	// holds is the one offered.
 	Suggest *CapabilitySuggest `json:"suggest,omitempty" yaml:"suggest,omitempty"`
+	// Tell: when this is worth telling a person who did not ask. Judged for a
+	// character that looks after it (CharacterWatch.Triggers), and told by them.
+	Tell *CapabilityTell `json:"tell,omitempty" yaml:"tell,omitempty"`
 }
 
 // CapabilitySuggest is when a capability is offered to a visitor, and the

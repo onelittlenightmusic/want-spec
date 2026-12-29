@@ -682,6 +682,59 @@ components:
           example: [reschedule]
         returns:
           $ref: '#/components/schemas/CapabilityReturns'
+        tell:
+          $ref: '#/components/schemas/CapabilityTell'
+      additionalProperties: false
+
+    CapabilityTell:
+      type: object
+      description: |
+        When this is worth telling a person who did not ask: something at a
+        time, read off the want's state — or, each, off the items of its last
+        answer, the earliest that holds. Judged by rule, no model and no want
+        run, for a character that looks after it (character-spec.yaml's
+        watch.triggers), who walks up to the person and says it.
+
+        Lengths of time are Go's (24h, 90m). say, next, once and at take a
+        field in braces ({store}); say, next and once also, of what is told,
+        {when} (今日16:00), {day} (2026-12-27), {at} (RFC3339) and {asof}
+        (（09:10の時点）; nothing when seen within the hour).
+      required: [at, say]
+      properties:
+        each: {type: boolean, default: false}
+        if: {type: string, description: A field that must hold}
+        at: {type: string, description: 'When it is — a field, or fields in braces', example: "{date} {time}"}
+        from: {type: string, description: Told when it is this far off at least}
+        within: {type: string, description: Told when it is this far off at most}
+        checkedAt: {type: string, description: "The field saying when it was looked at (each: when the answer came)"}
+        fresh: {type: string, description: Not told when it was looked at longer ago than this}
+        like:
+          type: object
+          description: Only what the person usually does, read off every answer kept by a want of a type.
+          required: [wantType, at]
+          properties:
+            wantType: {type: string}
+            at: {type: string, description: The field saying when each was}
+            same: {type: string, description: A field that must be what it was most often}
+            hour: {type: string, description: Within this of an hour they did it at}
+            dayKind: {type: boolean, description: "On a weekday if that was one, on a weekend if that was"}
+          additionalProperties: false
+        unless:
+          type: object
+          description: Held back while something stands already — a want whose if holds, its at still to come.
+          required: [wantType]
+          properties:
+            wantType: {type: string}
+            if: {type: string}
+            at: {type: string}
+            checkedAt: {type: string}
+            known: {type: string, description: "Held back too when it was looked at longer ago than this, or never"}
+          additionalProperties: false
+        say: {type: string, description: What is told}
+        next: {type: string, description: "Said instead to who has read say in the notice"}
+        open: {type: string, description: The button that goes to the want}
+        later: {type: string, description: The button that does not}
+        once: {type: string, description: Told once for each of these, default: "{at}"}
       additionalProperties: false
 
     CapabilityReturns:

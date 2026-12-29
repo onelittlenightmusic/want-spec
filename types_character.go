@@ -1,5 +1,7 @@
 package want_spec
 
+import "time"
+
 // Character is someone on the board — a person, played from a device, or one
 // acting as a robot (label robot=true): moved by the backend, answered by the
 // robot's model with its tools. What they see is theirs (their Story, what
@@ -30,6 +32,8 @@ type Character struct {
 	Kind       string            `yaml:"kind" json:"kind"`
 	Metadata   CharacterMetadata `yaml:"metadata" json:"metadata"`
 	Spec       CharacterSpec     `yaml:"spec" json:"spec"`
+	// Status is the server's: read, never taken from a document given to it.
+	Status *CharacterStatus `yaml:"status,omitempty" json:"status,omitempty"`
 }
 
 // CharacterKind is a Character document's kind.
@@ -61,6 +65,87 @@ type CharacterSpec struct {
 	// from them). One named as a standard timing (CharacterStandardTimings)
 	// takes its place; the rest of the standard ones hold as they are.
 	Timings []TimingDef `yaml:"timings,omitempty" json:"timings,omitempty"`
+	// Watch is what they look after, and come to tell a person of.
+	Watch *CharacterWatch `yaml:"watch,omitempty" json:"watch,omitempty"`
+	// Mind is what answers what is said to them; none, a person.
+	Mind *CharacterMind `yaml:"mind,omitempty" json:"mind,omitempty"`
+	// AvatarImage is their own picture (a data: URL), drawn for Avatar.
+	AvatarImage string `yaml:"avatarImage,omitempty" json:"avatarImage,omitempty"`
+	// MoveSpeed is how fast their steps are drawn; Speed, how far they go.
+	MoveSpeed int     `yaml:"moveSpeed,omitempty" json:"moveSpeed,omitempty"`
+	Speed     float64 `yaml:"speed,omitempty" json:"speed,omitempty"`
+	// Display is how they like the app to look and sound.
+	Display *CharacterDisplay `yaml:"display,omitempty" json:"display,omitempty"`
+	// AuraDefaults: their marks, by what each is on.
+	AuraDefaults map[string]CharacterMark `yaml:"auraDefaults,omitempty" json:"auraDefaults,omitempty"`
+}
+
+// CharacterStatus is what the server keeps of a character.
+type CharacterStatus struct {
+	// CreatedAt is when they were made (RFC3339).
+	CreatedAt string `yaml:"createdAt,omitempty" json:"createdAt,omitempty"`
+	// AssignedDeviceIDs: the devices they are played from.
+	AssignedDeviceIDs []string `yaml:"assignedDeviceIds,omitempty" json:"assignedDeviceIds,omitempty"`
+	// AuraCardWantID is the want that stands for them.
+	AuraCardWantID string `yaml:"auraCardWantId,omitempty" json:"auraCardWantId,omitempty"`
+	// Asks: the wants they asked for, and the places those named. In the
+	// file they are kept in alone; the API does not say them.
+	Asks []CharacterAsk `yaml:"asks,omitempty" json:"asks,omitempty"`
+}
+
+// CharacterAsk is one want a character asked for.
+type CharacterAsk struct {
+	Want   string              `yaml:"want" json:"want"`
+	Type   string              `yaml:"type" json:"type"`
+	At     time.Time           `yaml:"at" json:"at"`
+	Places []CharacterAskPlace `yaml:"places" json:"places"`
+}
+
+// CharacterAskPlace is one place a want named: its parameter, the value and
+// the value's kind.
+type CharacterAskPlace struct {
+	Param string `yaml:"param" json:"param"`
+	Value string `yaml:"value" json:"value"`
+	Kind  string `yaml:"kind" json:"kind"`
+}
+
+// CharacterMind is an agent (a capability labelled mind) and what it is
+// started with.
+type CharacterMind struct {
+	Agent  string         `yaml:"agent" json:"agent"`
+	Params map[string]any `yaml:"params,omitempty" json:"params,omitempty"`
+}
+
+// CharacterDisplay is one person's look-and-feel choices; one left out is not
+// chosen.
+type CharacterDisplay struct {
+	HeaderPosition string         `yaml:"headerPosition,omitempty" json:"headerPosition,omitempty"`
+	ColorMode      string         `yaml:"colorMode,omitempty" json:"colorMode,omitempty"`
+	CardHeight     string         `yaml:"cardHeight,omitempty" json:"cardHeight,omitempty"`
+	SystemFontSize string         `yaml:"systemFontSize,omitempty" json:"systemFontSize,omitempty"`
+	SoundEnabled   *bool          `yaml:"soundEnabled,omitempty" json:"soundEnabled,omitempty"`
+	CardOpacity    *float64       `yaml:"cardOpacity,omitempty" json:"cardOpacity,omitempty"`
+	IconFont       string         `yaml:"iconFont,omitempty" json:"iconFont,omitempty"`
+	Language       string         `yaml:"language,omitempty" json:"language,omitempty"`
+	CanvasBgColor  string         `yaml:"canvasBgColor,omitempty" json:"canvasBgColor,omitempty"`
+	CanvasBgURL    string         `yaml:"canvasBgUrl,omitempty" json:"canvasBgUrl,omitempty"`
+	Ext            map[string]any `yaml:"ext,omitempty" json:"ext,omitempty"`
+}
+
+// CharacterMark is a character's mark on a target: a value for it (Mode set),
+// or that the one it has is good (endorse).
+type CharacterMark struct {
+	Target CharacterMarkTarget `yaml:"target" json:"target"`
+	Value  any                 `yaml:"value" json:"value"`
+	Mode   string              `yaml:"mode,omitempty" json:"mode,omitempty"`
+	By     string              `yaml:"by,omitempty" json:"by,omitempty"`
+}
+
+// CharacterMarkTarget is what a mark is on.
+type CharacterMarkTarget struct {
+	Kind string `yaml:"kind" json:"kind"`
+	Name string `yaml:"name" json:"name"`
+	Path string `yaml:"path" json:"path"`
 }
 
 // The label a character acting as a robot carries ("true").

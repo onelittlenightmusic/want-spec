@@ -10,13 +10,21 @@ info:
     timings, as a want type does (want-type-spec.yaml's timings), read off the
     character's own state (CharacterState).
 
-      GET  /api/v1/characters/{id}?format=yaml   Character
-      POST /api/v1/characters/apply              Character (YAML or JSON) →
-                                                 the character as kept
+      GET  /api/v1/characters?form=spec          CharacterList
+      GET  /api/v1/characters/{id}?form=spec     Character
+      POST /api/v1/characters                    Character, made (409 when its
+                                                 metadata.id is taken)
+      PUT  /api/v1/characters/{id}               Character, put in place of
+                                                 theirs: what it leaves out is
+                                                 left out
+      POST /api/v1/characters/apply              Character, laid on theirs
+      POST /api/v1/characters/export, /import    CharacterList
 
-    Apply finds the character by metadata.id, else by metadata.name, else
-    makes one; what the document gives is laid on it (its labels added, its
-    timings replacing theirs).
+    YAML or JSON; the keys are the same in both. Apply finds the character by
+    metadata.id, else by metadata.name, else makes one; what the document
+    leaves out is left as it is (labels are added, lists replaced, null takes
+    away). status is the server's, and passed over in what it is given. The
+    server keeps its characters as a CharacterList too.
   version: 1.0.0
   contact:
     name: MyWant
@@ -43,6 +51,24 @@ components:
           $ref: '#/components/schemas/CharacterMetadata'
         spec:
           $ref: '#/components/schemas/CharacterSpec'
+        status:
+          $ref: '#/components/schemas/CharacterStatus'
+      additionalProperties: false
+
+    CharacterList:
+      type: object
+      required: [kind, items]
+      properties:
+        apiVersion:
+          type: string
+          example: "mywant.io/v1"
+        kind:
+          type: string
+          enum: ["CharacterList"]
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Character'
       additionalProperties: false
 
     CharacterMetadata:
@@ -130,6 +156,114 @@ components:
               onChange: mood
               if: mood_uneasy
               notify: true
+        watch:
+          $ref: '#/components/schemas/CharacterWatch'
+        mind:
+          type: object
+          description: What answers what is said to them; none, a person.
+          required: [agent]
+          properties:
+            agent: {type: string, description: "A capability labelled mind"}
+            params: {type: object, additionalProperties: true}
+          additionalProperties: false
+        avatarImage:
+          type: string
+          description: "Their own picture, a data: URL, drawn for the avatar"
+        moveSpeed:
+          type: integer
+          description: How fast their steps are drawn (1, or left out, as usual)
+        speed:
+          type: number
+          description: How far they go in a step or a drag (1, or left out, as usual)
+        display:
+          type: object
+          description: How they like the app to look and sound; one left out is not chosen.
+          properties:
+            headerPosition: {type: string, enum: [top, bottom]}
+            colorMode: {type: string, enum: [light, dark, system]}
+            cardHeight: {type: string, enum: [sm, md, lg]}
+            systemFontSize: {type: string, enum: [small, medium, large]}
+            soundEnabled: {type: boolean}
+            cardOpacity: {type: number}
+            iconFont: {type: string}
+            language: {type: string}
+            canvasBgColor: {type: string}
+            canvasBgUrl: {type: string}
+            ext: {type: object, additionalProperties: true}
+          additionalProperties: false
+        auraDefaults:
+          type: object
+          description: Their marks, by what each is on.
+          additionalProperties:
+            type: object
+            required: [target]
+            properties:
+              target:
+                type: object
+                properties:
+                  kind: {type: string}
+                  name: {type: string}
+                  path: {type: string}
+              value: {}
+              mode: {type: string, enum: [set, endorse]}
+              by: {type: string}
+      additionalProperties: false
+
+    CharacterWatch:
+      type: object
+      description: |
+        What they look after: what of which wants sets them off, and when they may
+        come and tell a person on the board. Something worth telling, they walk
+        up to them and say it; nothing, they stay where they are. What is worth
+        telling is the want type's to say (want-type-spec.yaml, a capability's
+        tell).
+      properties:
+        beside:
+          type: string
+          description: The want type they stand beside when they have stood nowhere yet
+        hours:
+          type: string
+          description: The hours they come between
+          default: "7-22"
+        perDay:
+          type: integer
+          description: How many things a day at most they tell one person
+          default: 3
+        triggers:
+          type: array
+          description: What has them set off by themselves to tell a person, in order; the first that holds is told.
+          items:
+            type: object
+            required: [wantType, capability]
+            properties:
+              wantType: {type: string, description: A want type}
+              capability: {type: string, description: "Its capability, one with a tell"}
+              enabled: {type: boolean, default: true}
+            additionalProperties: false
+      additionalProperties: false
+      example:
+        beside: smartgolf_list_available
+        hours: 7-22
+        perDay: 3
+        triggers:
+          - {wantType: smartgolf_check_reserved, capability: soon, enabled: true}
+          - {wantType: smartgolf_list_available, capability: usual_slot, enabled: true}
+
+    CharacterStatus:
+      type: object
+      description: What the server keeps of them.
+      properties:
+        createdAt: {type: string, format: date-time}
+        assignedDeviceIds:
+          type: array
+          items: {type: string}
+        auraCardWantId: {type: string, description: The want that stands for them}
+        asks:
+          type: array
+          description: |
+            The wants they asked for and the places those named — in the file
+            they are kept in alone; the API does not say them.
+          items: {type: object, additionalProperties: true}
       additionalProperties: false
 
     CharacterState:
