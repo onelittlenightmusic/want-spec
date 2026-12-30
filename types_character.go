@@ -67,6 +67,9 @@ type CharacterSpec struct {
 	Timings []TimingDef `yaml:"timings,omitempty" json:"timings,omitempty"`
 	// Watch is what they look after, and come to tell a person of.
 	Watch *CharacterWatch `yaml:"watch,omitempty" json:"watch,omitempty"`
+	// Ride: how a person rides with them — the vehicle drawn (RideVehicle*).
+	// Left out, on their shoulders (piggyback).
+	Ride *CharacterRide `yaml:"ride,omitempty" json:"ride,omitempty"`
 	// Mind is what answers what is said to them; none, a person.
 	Mind *CharacterMind `yaml:"mind,omitempty" json:"mind,omitempty"`
 	// AvatarImage is their own picture (a data: URL), drawn for Avatar.

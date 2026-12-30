@@ -30,6 +30,8 @@ type CharacterTrigger struct {
 	Capability string `yaml:"capability" json:"capability"`
 	// Enabled: false, it sets nobody off. Left out, it does.
 	Enabled *bool `yaml:"enabled,omitempty" json:"enabled,omitempty"`
+	// Actions: what it does when what it told is answered (ride, takeTo, use).
+	Actions *TriggerActions `yaml:"actions,omitempty" json:"actions,omitempty"`
 }
 
 // On says whether it is enabled.
