@@ -699,11 +699,13 @@ components:
         field in braces ({store}); say, next and once also, of what is told,
         {when} (今日16:00), {day} (2026-12-27), {at} (RFC3339) and {asof}
         (（09:10の時点）; nothing when seen within the hour).
-      required: [at, say]
+      required: [say]
       properties:
         each: {type: boolean, default: false}
-        if: {type: string, description: A field that must hold}
-        at: {type: string, description: 'When it is — a field, or fields in braces', example: "{date} {time}"}
+        items: {type: string, description: 'With each, the field of the answer whose items are read; left out, the answer itself', example: emails}
+        usual: {type: object, description: 'Told only in the part of the day the person most comes to a want of this type (the hourly statistics), having come then least times (10 when left out)', properties: {least: {type: integer}}}
+        if: {type: string, description: 'What must hold — a field, "!field", a comparison (>=, <=, >, <, ==, !=) or a regular expression found (~), joined by &&', example: "!done && weekly_pct >= 80"}
+        at: {type: string, description: 'When it is — a field, or fields in braces. Left out, it is now: told while if holds, once a time as once says', example: "{date} {time}"}
         from: {type: string, description: Told when it is this far off at least}
         within: {type: string, description: Told when it is this far off at most}
         checkedAt: {type: string, description: "The field saying when it was looked at (each: when the answer came)"}

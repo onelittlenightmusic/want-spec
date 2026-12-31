@@ -34,7 +34,7 @@ type TriggerActions struct {
 }
 
 // TriggerAction is one action: Do (TriggerDo*) and what it is done to.
-// Written "- ride", "- takeTo: want", "- use: goto".
+// Written "- ride", "- takeTo: want", "- use: goto", "- ask: 「{item.text}」をやって".
 type TriggerAction struct {
 	Do  string `json:"do"`
 	Arg string `json:"arg,omitempty"`
@@ -49,6 +49,9 @@ const (
 	// TriggerDoUse: uses a capability of that want for them — one whose By
 	// lets a character.
 	TriggerDoUse = "use"
+	// TriggerDoAsk: says to its own mind the words (Arg, {item.<field>} of
+	// what it told of filled in), as the person would — for it to do it.
+	TriggerDoAsk = "ask"
 )
 
 // UnmarshalYAML takes "ride" or {takeTo: want}.
@@ -126,6 +129,9 @@ type CapabilityAuto struct {
 	// Open: the page opened, as choosing the item does — its url and the
 	// values its way is filled with, fields of the item.
 	Open *SuggestOpen `json:"open,omitempty" yaml:"open,omitempty"`
+	// Set: fields of the want's state written when it is used, as its own
+	// buttons write them ({spotify_action: play}); {item.<field>} filled in.
+	Set map[string]string `json:"set,omitempty" yaml:"set,omitempty"`
 	// GuideBy: who guides on the page — "rider" (the character it rides
 	// with); left out, the robot.
 	GuideBy string `json:"guideBy,omitempty" yaml:"guideBy,omitempty"`

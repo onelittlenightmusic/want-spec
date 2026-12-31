@@ -32,6 +32,9 @@ type CharacterTrigger struct {
 	Enabled *bool `yaml:"enabled,omitempty" json:"enabled,omitempty"`
 	// Actions: what it does when what it told is answered (ride, takeTo, use).
 	Actions *TriggerActions `yaml:"actions,omitempty" json:"actions,omitempty"`
+	// With: more tells ("weather#today"), told along with this one — those
+	// of them that hold then, in order (a morning's news at once).
+	With []string `yaml:"with,omitempty" json:"with,omitempty"`
 }
 
 // On says whether it is enabled.
@@ -74,6 +77,11 @@ func (w CharacterWatch) Check() error {
 	for i, a := range w.Triggers {
 		f.need(fmt.Sprintf("triggers[%d].wantType", i), a.WantType)
 		f.need(fmt.Sprintf("triggers[%d].capability", i), a.Capability)
+		for j, k := range a.With {
+			if t, c, ok := strings.Cut(k, "#"); !ok || t == "" || c == "" {
+				f.add("triggers[%d].with[%d]: %q is not like weather#today", i, j, k)
+			}
+		}
 		if k := a.WantType + "#" + a.Capability; asked[k] {
 			f.add("triggers[%d]: %s is there already", i, k)
 		} else {
@@ -93,10 +101,15 @@ func (w CharacterWatch) Check() error {
 // (（09:10の時点）; nothing when seen within the hour).
 type CapabilityTell struct {
 	Each bool `yaml:"each,omitempty" json:"each,omitempty"`
-	// If: a field that must hold.
+	// Items: with Each, the field of the answer whose items are read
+	// ("emails"); left out, the answer itself.
+	Items string `yaml:"items,omitempty" json:"items,omitempty"`
+	// If: what must hold of it — a field, or comparisons (tell_if.go:
+	// "weekly_pct >= 80", "subject ~ チェックイン", "!done", joined by &&).
 	If string `yaml:"if,omitempty" json:"if,omitempty"`
-	// At: when it is — a field, or fields in braces ("{date} {time}").
-	At string `yaml:"at" json:"at"`
+	// At: when it is — a field, or fields in braces ("{date} {time}"). Left
+	// out, it is now: told while If holds (Once then says how often).
+	At string `yaml:"at,omitempty" json:"at,omitempty"`
 	// From, Within: told when At is this far off at least, at most.
 	From   string `yaml:"from,omitempty" json:"from,omitempty"`
 	Within string `yaml:"within,omitempty" json:"within,omitempty"`
@@ -106,6 +119,9 @@ type CapabilityTell struct {
 	Fresh     string `yaml:"fresh,omitempty" json:"fresh,omitempty"`
 
 	Like   *TellHabit  `yaml:"like,omitempty" json:"like,omitempty"`
+	// Usual: told only in the part of the day (朝, 昼, 夕方, 夜) the person
+	// most comes to a want of this type, read off the hourly statistics.
+	Usual *TellUsual `yaml:"usual,omitempty" json:"usual,omitempty"`
 	Unless *TellUnless `yaml:"unless,omitempty" json:"unless,omitempty"`
 
 	// Say is told; Next, instead of it, to who has read Say in the notice.
@@ -131,6 +147,21 @@ type TellHabit struct {
 	DayKind bool   `yaml:"dayKind,omitempty" json:"dayKind,omitempty"`
 }
 
+// TellUsual: the part of the day now is the one the person most comes to a
+// want of the type in, and they have come then Least times at least (the last
+// months counted).
+type TellUsual struct {
+	Least int `yaml:"least,omitempty" json:"least,omitempty"`
+}
+
+// Most is how many times at least (10, when left out).
+func (u TellUsual) Most() int {
+	if u.Least > 0 {
+		return u.Least
+	}
+	return 10
+}
+
 // TellUnless holds a thing back while something stands already: a want of the
 // type WantType whose If holds, its At still to come. Known: held back too when it
 // was looked at (CheckedAt) longer ago than this, or never.
@@ -145,8 +176,23 @@ type TellUnless struct {
 // Check says what is wrong with it, every fault at once.
 func (t CapabilityTell) Check() error {
 	var f faults
-	f.need("at", t.At)
 	f.need("say", t.Say)
+	if t.Items != "" && !t.Each {
+		f.add("items: read only with each")
+	}
+	if t.At == "" {
+		if t.Once == "" {
+			f.add("%s", errNoOnce)
+		}
+		if t.From != "" || t.Within != "" {
+			f.add("from, within: a time to be off from; at is left out")
+		}
+	}
+	if t.If != "" {
+		if _, err := parseTellIf(t.If); err != nil {
+			f.add("%s", err)
+		}
+	}
 	f.span("from", t.From)
 	f.span("within", t.Within)
 	f.span("fresh", t.Fresh)
