@@ -188,7 +188,9 @@ type ParameterDef struct {
 	// written before this meant.
 	Accepts []string `json:"accepts,omitempty" yaml:"accepts,omitempty"`
 	// RecordThing controls whether user-entered values are remembered as things.
-	// Defaults to true when SubType is set. Set to false for sensitive values (e.g. secrets).
+	// Defaults to true when SubType is set — except a value that names nothing
+	// (a time, a date, a number: ValueSubType). Set to false for sensitive values
+	// (e.g. secrets), true to remember such values all the same.
 	RecordThing *bool `json:"recordThing,omitempty" yaml:"recordThing,omitempty"`
 	// RecordMemo is what RecordThing was called before things were called
 	// things. A want type YAML in the wild still says `recordMemo`, and it means
@@ -296,8 +298,23 @@ func (p ParameterDef) ShouldRecordThing() bool {
 	if p.RecordMemo != nil {
 		return *p.RecordMemo
 	}
-	return true
+	return !ValueSubType(p.SubType)
 }
+
+// valueSubTypes are the kinds of value that name nothing: a time, a day, a
+// number. "07:00" on a bed's alarm is not a place or a song one comes back
+// to, and remembered as a thing it only fills the things with numbers.
+// They are not recorded unless a parameter says recordThing: true.
+var valueSubTypes = map[string]bool{
+	"time": true, "date": true, "datetime": true, "date_and_time": true,
+	"duration": true, "timer": true,
+	"number": true, "int": true, "float": true, "percent": true, "percentage": true,
+	"location_coordinate": true,
+}
+
+// ValueSubType: a subtype whose values name nothing (a time, a date, a
+// number) — not remembered as things by default.
+func ValueSubType(subType string) bool { return valueSubTypes[subType] }
 
 // ValidationRules defines validation constraints for parameters
 type ValidationRules struct {

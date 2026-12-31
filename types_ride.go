@@ -34,7 +34,7 @@ type TriggerActions struct {
 }
 
 // TriggerAction is one action: Do (TriggerDo*) and what it is done to.
-// Written "- ride", "- takeTo: want", "- use: goto", "- ask: 「{item.text}」をやって".
+// Written "- ride", "- takeTo: want", "- use: goto", "- ask: 「{item.text}」をやって", "- tour".
 type TriggerAction struct {
 	Do  string `json:"do"`
 	Arg string `json:"arg,omitempty"`
@@ -52,6 +52,10 @@ const (
 	// TriggerDoAsk: says to its own mind the words (Arg, {item.<field>} of
 	// what it told of filled in), as the person would — for it to do it.
 	TriggerDoAsk = "ask"
+	// TriggerDoTour: takes them, riding, to each want what it told came from
+	// (a trigger's with, in order), saying each one's words there; let down
+	// at the last.
+	TriggerDoTour = "tour"
 )
 
 // UnmarshalYAML takes "ride" or {takeTo: want}.
