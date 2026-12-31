@@ -35,7 +35,16 @@ type CharacterTrigger struct {
 	// With: more tells ("weather#today"), told along with this one — those
 	// of them that hold then, in order (a morning's news at once).
 	With []string `yaml:"with,omitempty" json:"with,omitempty"`
+	// Pick: how the want of a type its tells read is chosen, when there are
+	// several (by type: {transit_search: usual}). PickUsual: the one the
+	// person comes to most at this part of the day (their commute of a
+	// morning among many routes). Left out: theirs, else the last.
+	Pick map[string]string `yaml:"pick,omitempty" json:"pick,omitempty"`
 }
+
+// PickUsual: of several wants of a type, the one the person comes to most
+// at this part of the day.
+const PickUsual = "usual"
 
 // On says whether it is enabled.
 func (a CharacterTrigger) On() bool { return a.Enabled == nil || *a.Enabled }
