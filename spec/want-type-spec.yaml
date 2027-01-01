@@ -505,6 +505,12 @@ components:
             State key (in another want or global scope) to transparently read the
             value from. Useful for aliasing a remote field into local state.
           example: "global_budget"
+        result:
+          type: boolean
+          description: |
+            What the want puts out, handed on to the next want. Exposed without
+            being asked (as want:<name>/<field>); not a label — a result may be
+            current or goal.
       additionalProperties: false
 
     # Connectivity definition

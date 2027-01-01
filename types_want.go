@@ -282,6 +282,8 @@ type StateFieldRef struct {
 	Name    string `json:"name" yaml:"name"`
 	Type    string `json:"type,omitempty" yaml:"type,omitempty"`
 	SubType string `json:"subType,omitempty" yaml:"subType,omitempty"`
+	// Result: what the want puts out (StateDef.Result) — exposed by default.
+	Result bool `json:"result,omitempty" yaml:"result,omitempty"`
 }
 
 // UnmarshalJSON reads a status as an object, or — as the engine once wrote it,

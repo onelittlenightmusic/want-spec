@@ -161,6 +161,9 @@ components:
           type: string
         subType:
           type: string
+        result:
+          type: boolean
+          description: What the want puts out (its type's result fields) — exposed by default.
       additionalProperties: false
 
     # Want metadata with name, type, labels, owner references

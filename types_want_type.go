@@ -344,6 +344,11 @@ type StateDef struct {
 	// from names and types alone.
 	Importable bool `json:"importable,omitempty" yaml:"importable,omitempty"`
 	Volatile   bool `json:"volatile,omitempty" yaml:"volatile,omitempty"`
+	// Result marks what the want puts out: the value it hands on to the next.
+	// A result is exposed without being asked (as want:<name>/<field>), and on
+	// the board the road from it carries a box holding its value — a variable,
+	// a value waiting or taken. Not a label: a result may be current or goal.
+	Result bool `json:"result,omitempty" yaml:"result,omitempty"`
 }
 
 // ConnectivityDef defines input/output patterns for a want type
