@@ -1,6 +1,9 @@
 package want_spec
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 // Character is someone on the board — a person, played from a device, or one
 // acting as a robot (label robot=true): moved by the backend, answered by the
@@ -67,6 +70,11 @@ type CharacterSpec struct {
 	Timings []TimingDef `yaml:"timings,omitempty" json:"timings,omitempty"`
 	// Watch is what they look after, and come to tell a person of.
 	Watch *CharacterWatch `yaml:"watch,omitempty" json:"watch,omitempty"`
+	// Hear is what reaches them of what the wants on the board say — heard,
+	// remembered, and answered when the want has something to do for the
+	// person (its capabilities, not the hear). Left out: every want within
+	// the board's neighborhood (DefaultCharacterHear).
+	Hear []CharacterHear `yaml:"hear,omitempty" json:"hear,omitempty"`
 	// Ride: how a person rides with them — the vehicle drawn (RideVehicle*).
 	// Left out, on their shoulders (piggyback).
 	Ride *CharacterRide `yaml:"ride,omitempty" json:"ride,omitempty"`
@@ -218,4 +226,54 @@ func CharacterTimings(own []TimingDef) []TimingDef {
 		}
 	}
 	return out
+}
+
+// CharacterHear is one thing a character hears: what a want of Type (or any,
+// CharacterHearAny) says at Timings (none: any), from how far (Range).
+type CharacterHear struct {
+	// Type is the want type heard; CharacterHearAny, any.
+	Type string `yaml:"type" json:"type"`
+	// Timings: the murmurs' timings heard; none, every one.
+	Timings []string `yaml:"timings,omitempty" json:"timings,omitempty"`
+	// Range: HearRangeNear (the default) — within the board's neighborhood
+	// of where they stand; HearRangeAny — wherever the want is.
+	Range string `yaml:"range,omitempty" json:"range,omitempty"`
+	// Nearest: with Range any, how many of the type nearest them (as a
+	// want's hear); 0, one.
+	Nearest int `yaml:"nearest,omitempty" json:"nearest,omitempty"`
+}
+
+const (
+	// CharacterHearAny: a hear of any want type.
+	CharacterHearAny = "any"
+	// HearRangeNear: within the board's neighborhood (its near_cells).
+	HearRangeNear = "near"
+	// HearRangeAny: wherever the want is.
+	HearRangeAny = "any"
+)
+
+// DefaultCharacterHear is what a character hears when its Hear is left out:
+// every want within the neighborhood.
+func DefaultCharacterHear() []CharacterHear {
+	return []CharacterHear{{Type: CharacterHearAny, Range: HearRangeNear}}
+}
+
+// Near says whether h is heard within the neighborhood (its Range near or
+// left out).
+func (h CharacterHear) Near() bool { return h.Range == "" || h.Range == HearRangeNear }
+
+// Of says whether h hears a want of wantType.
+func (h CharacterHear) Of(wantType string) bool {
+	return h.Type == CharacterHearAny || h.Type == wantType
+}
+
+// Check says what is wrong with h, if anything.
+func (h CharacterHear) Check() error {
+	if h.Type == "" {
+		return fmt.Errorf("hear: type is required (a want type, or %q)", CharacterHearAny)
+	}
+	if h.Range != "" && h.Range != HearRangeNear && h.Range != HearRangeAny {
+		return fmt.Errorf("hear: range %q is not %q or %q", h.Range, HearRangeNear, HearRangeAny)
+	}
+	return nil
 }
